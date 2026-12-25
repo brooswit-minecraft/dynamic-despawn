@@ -21,6 +21,13 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache")
 }
 
+// In-game tests, run by `./gradlew runGameTestServer`. A mod of their own, so none of it is in the jar.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+    }
+}
+
 base {
     archivesName = mod_id
 }
@@ -36,9 +43,21 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        dynamicdespawngametest {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
     runs {
         client {
             client()
+            loadedMods = [mods.named(project.mod_id).get()]
             if (project.hasProperty('quickPlay')) {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay'))
             }
@@ -50,29 +69,26 @@ neoForge {
 
         server {
             server()
+            loadedMods = [mods.named(project.mod_id).get()]
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            loadedMods = [mods.named(project.mod_id).get(), mods.dynamicdespawngametest]
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'dynamicdespawngametest'
         }
 
         data {
             data()
+            loadedMods = [mods.named(project.mod_id).get()]
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
         }
     }
 }

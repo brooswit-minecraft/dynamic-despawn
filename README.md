@@ -34,6 +34,25 @@ order is used to create a barrel and insert one item. If that also fails, one
 item is deleted. A stack larger than one shrinks by one and gets a full timer
 reset; a stack of one follows vanilla expiry and leaves no remainder.
 
+## Short-lived drops for other mods
+
+A mod can opt one dropped item out of all of the above and give it a short life that ends in nothing:
+
+```java
+ItemEntity item = new ItemEntity(level, x, y, z, stack);
+ShortLivedDrops.makeShortLived(item, 100);
+level.addFreshEntity(item);
+```
+
+After that many ticks in a loaded chunk the whole stack is gone. No block is placed, no barrel is filled or
+created, and nothing is left over. Until then the item merges with no other, short-lived or ordinary. The time
+left is saved with the item, and neither a second call nor another mod's extra life on expiry extends it.
+
+The choice belongs to the dropped entity. Players and hoppers get a plain stack, and dropping that again is an
+ordinary drop. Only code can opt an item in; nothing changes for the items no mod passes to this call.
+
+`./gradlew runGameTestServer` checks this in a real level, next to ordinary drops.
+
 ## Design decisions
 
 These were decided by the epic (MINECRAFT-145) and implemented here
@@ -133,3 +152,11 @@ Requires a JDK 21 with `javac` on `JAVA_HOME`.
 ```sh
 ./gradlew build
 ```
+
+## CurseForge and Nexus Mods
+
+GitHub releases are the original; other sites only get the same jar. A workflow for each site can send a new
+release there by itself. Both are off (`curseforge_publishing` and `nexus_publishing` in
+`distribution.properties`) until the steps in [docs/publishing-setup.md](docs/publishing-setup.md) are done. More:
+[CurseForge](docs/curseforge-publishing.md), [Nexus Mods by hand](docs/nexus-release-checklist.md).
+This mod has no page on either site yet.

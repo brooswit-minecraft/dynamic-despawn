@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="dynamicdespawngametest"
+version="1"
+displayName="Dynamic Despawn in-game tests"

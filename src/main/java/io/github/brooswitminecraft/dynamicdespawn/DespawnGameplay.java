@@ -1,6 +1,7 @@
 package io.github.brooswitminecraft.dynamicdespawn;
 
 import com.mojang.logging.LogUtils;
+import io.github.brooswitminecraft.dynamicdespawn.api.ShortLivedDrops;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -37,6 +38,11 @@ public final class DespawnGameplay {
     public static void onItemExpire(ItemExpireEvent event) {
         ItemEntity itemEntity = event.getEntity();
         if (!(itemEntity.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (ShortLivedDrops.isShortLived(itemEntity)) {
+            // Removed here and not left to vanilla, so that no other listener can give it extra life.
+            itemEntity.discard();
             return;
         }
 
